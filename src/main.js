@@ -246,8 +246,7 @@ function hero() {
   gsap.set(glyphs, { yPercent: 110 });
   gsap.set(fades, { opacity: 0, y: 24 });
 
-  // Scroll: the name sinks and the copy lifts away as the particles fall into the grid.
-  gsap.to(glyphs, { yPercent: 60, ease: 'none', stagger: { each: 0.02, from: 'center' }, scrollTrigger: { trigger: el, start: 'top top', end: 'bottom top', scrub: true } });
+  // Scroll: the copy lifts away as the particles fall into the grid; the name stays whole.
   gsap.to([title, $('.hero-bottom', el)], { y: -80, opacity: 0, ease: 'none', scrollTrigger: { trigger: el, start: 'top top', end: '70% top', scrub: true } });
 
   return () => {
