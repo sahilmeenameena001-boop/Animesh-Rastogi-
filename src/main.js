@@ -246,7 +246,9 @@ function hero() {
   gsap.set(glyphs, { yPercent: 110 });
   gsap.set(fades, { opacity: 0, y: 24 });
 
-  // Scroll: the copy lifts away as the particles fall into the grid; the name stays whole.
+  // Scroll: the letters ride a gentle wave out from the centre (never clipped), the copy lifts away
+  // and the particles fall into the grid.
+  gsap.fromTo(glyphs, { yPercent: 0 }, { yPercent: 22, immediateRender: false, ease: 'sine.inOut', stagger: { amount: 0.8, from: 'center' }, scrollTrigger: { trigger: el, start: 'top top', end: 'bottom top', scrub: true } });
   gsap.to([title, $('.hero-bottom', el)], { y: -80, opacity: 0, ease: 'none', scrollTrigger: { trigger: el, start: 'top top', end: '70% top', scrub: true } });
 
   return () => {
@@ -256,6 +258,7 @@ function hero() {
       .timeline()
       .to(split.lines, { yPercent: 0, duration: 1.3, ease: 'expo.out', stagger: 0.1 }, 0.1)
       .to(glyphs, { yPercent: 0, duration: 1.5, ease: 'expo.out', stagger: 0.035 }, 0.3)
+      .add(() => $('.hero-name', el).classList.add('is-open'))
       .to(fades, { opacity: 1, y: 0, duration: 1, ease: 'expo.out', stagger: 0.08 }, 0.7);
   };
 }
