@@ -402,28 +402,37 @@ function drum() {
   mm.add('(min-width: 901px) and (prefers-reduced-motion: no-preference)', () => {
     const n = cards.length;
     const step = 360 / n;
-    const R = Math.round(d.offsetWidth / (2 * Math.tan(Math.PI / n))) + 60;
-    gsap.set(d, { transformOrigin: `50% 50% ${-R}px` });
-    cards.forEach((c, i) => gsap.set(c, { rotationY: i * step, transformOrigin: `50% 50% ${-R}px` }));
+    // Radius follows the card width, which follows the window height.
+    const place = () => {
+      const R = Math.round(d.offsetWidth / (2 * Math.tan(Math.PI / n))) + 40;
+      gsap.set(d, { transformOrigin: `50% 50% ${-R}px` });
+      cards.forEach((c, i) => gsap.set(c, { rotationY: i * step, transformOrigin: `50% 50% ${-R}px` }));
+    };
+    place();
+    ScrollTrigger.addEventListener('refreshInit', place);
     const shade = () => {
       const rot = gsap.getProperty(d, 'rotationY');
       cards.forEach((c, i) => {
         let a = (((i * step + rot) % 360) + 540) % 360 - 180;
         a = Math.abs(a);
-        c.style.opacity = String(Math.max(0, 1 - a / 140));
+        c.style.opacity = String(Math.max(0, 1 - a / 80));
+        c.style.filter = a > 12 ? `blur(${Math.min(3, a / 25).toFixed(1)}px)` : 'none';
       });
     };
     shade();
-    const tw = gsap.to(d, {
-      rotationY: -(n - 1) * step,
-      ease: 'none',
+    // Rest on each card, then turn briskly to the next, so a card always faces the reader.
+    const tw = gsap.timeline({
       onUpdate: shade,
-      scrollTrigger: { trigger: pin, start: 'top top', end: `+=${n * 55}%`, pin: true, scrub: 1, onUpdate: (s) => bar && gsap.set(bar, { scaleX: s.progress }) },
+      scrollTrigger: { trigger: pin, start: 'top top', end: `+=${n * 60}%`, pin: true, scrub: 0.8, onUpdate: (s) => bar && gsap.set(bar, { scaleX: s.progress }) },
     });
+    tw.to({}, { duration: 0.6 });
+    for (let i = 1; i < n; i++) tw.to(d, { rotationY: -i * step, duration: 0.5, ease: 'power2.inOut' }).to({}, { duration: 0.9 });
     return () => {
+      ScrollTrigger.removeEventListener('refreshInit', place);
       tw.scrollTrigger?.kill();
       tw.kill();
       gsap.set([d, ...cards], { clearProps: 'all' });
+      cards.forEach((c) => (c.style.filter = c.style.opacity = ''));
     };
   });
 }

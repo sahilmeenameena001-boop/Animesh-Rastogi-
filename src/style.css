@@ -293,20 +293,22 @@ main, .footer { position: relative; z-index: 1; }
    Advantage drum (3D)
    ========================================================================== */
 .drum-sec { padding: 0; background: var(--stone); overflow: hidden; }
-.drum-pin { position: relative; min-height: 100svh; padding-block: clamp(90px, 10vw, 140px) 60px; display: flex; flex-direction: column; }
-.drum-head { text-align: center; }
+.drum-pin { position: relative; height: 100svh; min-height: 560px; padding-block: calc(var(--header-h) + 8px) 28px; display: flex; flex-direction: column; }
+.drum-head { text-align: center; flex: none; }
+.drum-head .eyebrow { margin-bottom: 14px; }
+.drum-head h2 { font-size: clamp(2rem, 1rem + 2.6vw + 1.6vh, 4rem); }
 .drum-head .eyebrow { justify-content: center; }
-.drum-words { margin: 18px 0 0; font: 300 italic 1.1rem var(--serif); color: var(--muted); }
-.drum-stage { flex: 1; display: grid; place-items: center; perspective: 1600px; min-height: 440px; }
-.drum { position: relative; width: clamp(280px, 30vw, 400px); height: clamp(320px, 34vw, 420px); transform-style: preserve-3d; }
+.drum-words { margin: 10px 0 0; font: 300 italic 1.1rem var(--serif); color: var(--muted); }
+.drum-stage { flex: 1; min-height: 0; display: grid; place-items: center; perspective: 1800px; }
+.drum { position: relative; height: clamp(250px, 100svh - var(--header-h) - 290px, 420px); width: clamp(240px, min(30vw, 50svh), 400px); transform-style: preserve-3d; }
 .drum-card { position: absolute; inset: 0; display: flex; flex-direction: column; padding: clamp(26px, 3vw, 38px); border-radius: 22px; background: var(--paper); box-shadow: 0 30px 60px -30px rgba(23, 44, 41, 0.45); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .drum-card:nth-child(even) { background: var(--ink); color: var(--paper); }
 .dc-n { font: 500 0.8rem var(--sans); letter-spacing: 0.14em; color: var(--bronze); }
-.drum-card h3 { margin: auto 0 14px; font-size: clamp(1.6rem, 1.3rem + 1vw, 2.2rem); }
-.drum-card p { margin: 0; font-size: 0.94rem; color: var(--muted); }
+.drum-card h3 { margin: auto 0 12px; font-size: clamp(1.45rem, 1rem + 1vw + 0.6vh, 2.2rem); }
+.drum-card p { margin: 0; font-size: clamp(0.86rem, 0.7rem + 0.4vh, 0.96rem); line-height: 1.55; color: var(--muted); }
 .drum-card:nth-child(even) p { color: rgba(236, 234, 227, 0.7); }
 .dc-mark { position: absolute; right: 28px; top: 26px; width: 34px; fill: currentColor; opacity: 0.2; }
-.drum-progress { width: min(240px, 50vw); height: 2px; margin: 30px auto 0; background: var(--line); }
+.drum-progress { flex: none; width: min(240px, 50vw); height: 2px; margin: 18px auto 0; background: var(--line); }
 .drum-progress i { display: block; height: 100%; background: var(--ink); transform: scaleX(0); transform-origin: left; }
 
 /* ==========================================================================
@@ -680,7 +682,7 @@ tr:last-child td { border-bottom: 0; }
   .drum::-webkit-scrollbar { display: none; }
   .drum-card { position: relative; flex: 0 0 min(82vw, 340px); min-height: 340px; scroll-snap-align: start; transform: none !important; opacity: 1 !important; }
   .drum-progress { display: none; }
-  .drum-pin { min-height: 0; }
+  .drum-pin { height: auto; min-height: 0; padding-block: clamp(90px, 12vw, 140px) 60px; }
   .ms-row { grid-template-columns: 1fr; gap: 12px; }
   .val-grid, .pp-grid, .ft3, .st4, .ot-grid, .takeaways { grid-template-columns: 1fr; }
   .st4 { gap: 0; padding-left: 40px; }

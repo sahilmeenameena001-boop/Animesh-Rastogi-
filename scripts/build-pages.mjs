@@ -52,6 +52,40 @@ const NAV = [
 ];
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 
+/* ---------- legal procedures are written as proper nouns ---------- */
+// Longest phrases first, so "Civil and Criminal Appeals" wins over "Criminal Appeals".
+const PROCEDURES = [
+  'civil and criminal writ petitions', 'civil and criminal appeals', 'cheque dishonour complaints', 'civil miscellaneous petitions',
+  'special leave petitions', 'special leave petition', 'writ petitions', 'writ petition', 'transfer petitions', 'transfer petition',
+  'review petitions', 'review petition', 'quashing petitions', 'quashing petition', 'quashing applications', 'criminal petitions',
+  'miscellaneous petitions', 'criminal miscellaneous matters', 'criminal miscellaneous applications',
+  'civil suits', 'civil suit', 'recovery suits', 'original suits', 'original applications', 'first appeals', 'criminal appeals', 'civil appeals',
+  'commercial appeals', 'appellate challenges', 'appellate challenge', 'admission hearings', 'admission hearing', 'interim relief',
+  'suspension of sentence', 'grant of leave', 'counter-affidavits', 'criminal complaints', 'complaint cases', 'criminal trials',
+  'cheque dishonour', 'demand notice', 'legal demand notice', 'bail', 'injunctions', 'arbitration', 'mediation',
+  'divorce', 'judicial separation', 'legal separation', 'child custody', 'maintenance', 'domestic violence',
+  'incorporation', 'insolvency', 'gst registration', 'gst returns', 'gst notices', 'income tax returns', 'statutory audits', 'internal audits',
+  'tax audits', 'business valuation', 'financial due diligence', 'virtual cfo',
+].sort((a, b) => b.length - a.length);
+const SMALL = new Set(['and', 'of', 'in', 'the', 'to', 'for', 'on', 'under']);
+const proper = (m) =>
+  m.replace(/[A-Za-z]+/g, (w, i) => (i > 0 && SMALL.has(w.toLowerCase()) ? w.toLowerCase() : w === w.toUpperCase() && w.length > 1 ? w : w[0].toUpperCase() + w.slice(1)));
+const PROC_RE = new RegExp(String.raw`(?<![\w-])(` + PROCEDURES.map((p) => p.replace(/-/g, String.raw`\-`).replace(/ /g, String.raw`\s+`)).join('|') + String.raw`)(?![\w-])`, 'gi');
+// Applies to visible text in <body> only: never to tags, attributes, scripts or SVG.
+function capitaliseProcedures(html) {
+  const at = html.indexOf('<body');
+  let skip = 0;
+  const body = html.slice(at).split(/(<[^>]+>)/).map((part) => {
+    if (part.startsWith('<')) {
+      if (/^<(script|style|svg)\b/i.test(part) && !part.endsWith('/>')) skip++;
+      else if (/^<\/(script|style|svg)>/i.test(part)) skip = Math.max(0, skip - 1);
+      return part;
+    }
+    return skip ? part : part.replace(PROC_RE, proper);
+  });
+  return html.slice(0, at) + body.join('');
+}
+
 /* ---------- shared chrome ---------- */
 function head({ title, description, path }) {
   return `<!doctype html>
@@ -168,7 +202,7 @@ function footer() {
 }
 
 function page({ path, title, description, body, cls = '' }) {
-  return `${head({ title, description, path })}
+  return capitaliseProcedures(`${head({ title, description, path })}
 <body class="${cls}">
 <a class="skip" href="#main">Skip to content</a>
 ${chrome()}
@@ -180,7 +214,7 @@ ${footer()}
 ${disclaimer()}
 </body>
 </html>
-`;
+`);
 }
 
 /* ---------- reusable sections ---------- */
