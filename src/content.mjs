@@ -29,7 +29,7 @@ export const site = {
 export const forums = [
   ['Supreme Court of India', 'Special leave petitions, appeals and writ petitions before the apex court.'],
   ['Delhi High Court', 'Writ petitions, commercial and civil disputes, criminal petitions and appeals.'],
-  ['Saket District Courts', 'Civil suits, cheque dishonour complaints, matrimonial cases and criminal trials.'],
+  ['District Courts', 'Civil suits, cheque dishonour complaints, matrimonial cases and criminal trials.'],
 ];
 
 export const pillars = [
@@ -41,7 +41,7 @@ export const pillars = [
     image: 'sc-dome',
     lead: 'From the Supreme Court to the District Courts, research-driven advocacy for every dispute.',
     intro: [
-      'A dispute is won or lost on preparation: the documents gathered early, the remedy chosen with care and the forum used well. The chambers handles civil, criminal and commercial litigation for individuals, families and businesses, and represents clients before the Supreme Court of India, the Delhi High Court and the Saket District Courts.',
+      'A dispute is won or lost on preparation: the documents gathered early, the remedy chosen with care and the forum used well. The chambers handles civil, criminal and commercial litigation for individuals, families and businesses, and represents clients before the Supreme Court of India, the Delhi High Court and the District Courts.',
       'Because chartered accountants sit on the same team, matters with a financial core, such as cheque dishonour, recovery suits, tax-linked disputes and commercial claims, are prepared with the numbers checked before they are argued.',
     ],
     covers: [
@@ -53,7 +53,7 @@ export const pillars = [
       'Commercial disputes and arbitration',
     ],
     features: [
-      ['Courtroom reach', 'Representation before the Supreme Court of India, the Delhi High Court, the Saket District Courts, tribunals and arbitral forums.'],
+      ['Courtroom reach', 'Representation before the Supreme Court of India, the Delhi High Court, the District Courts, tribunals and arbitral forums.'],
       ['Integrated strategy', 'Legal, financial and compliance perspectives are aligned from the first notice to the final order.'],
       ['Client-centred advocacy', 'Strategy is shaped by what is at stake for the client, in business and in life, not by the legal issue alone.'],
     ],
@@ -151,7 +151,7 @@ export const mission = [
 
 export const advantages = [
   ['Integrated strategy', 'Legal counsel and financial advisory delivered as one strategy. No hand-off between your lawyer and your CA: they share the same table, the same brief and the same objective.'],
-  ['Three forums', 'Matters are taken from the Saket District Courts through the Delhi High Court to the Supreme Court of India, by the same team that prepared them.'],
+  ['Three forums', 'Matters are taken from the District Courts through the Delhi High Court to the Supreme Court of India, by the same team that prepared them.'],
   ['End-to-end compliance', 'From incorporation to annual filings and notices, compliance runs on a calendar, not on memory, so deadlines are met before they become problems.'],
   ['Speed', 'Rapid response, with no delay between the legal and financial sides of the practice.'],
   ['Strategy', 'Integrated advice that weighs legal risk and financial impact together.'],

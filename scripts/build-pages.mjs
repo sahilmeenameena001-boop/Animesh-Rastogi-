@@ -353,7 +353,7 @@ function home() {
     </div>
     <h1 class="hero-title" data-hero-title>Championing your cause, <em>shaping the future.</em></h1>
     <div class="hero-bottom">
-      <p class="hero-sub" data-hero-fade>${site.sub} Litigation, corporate law and financial advisory, prepared by one team and argued from the Saket District Courts to the Supreme Court of India.</p>
+      <p class="hero-sub" data-hero-fade>${site.sub} Litigation, corporate law and financial advisory, prepared by one team and argued from the District Courts to the Supreme Court of India.</p>
       <div class="hero-ctas" data-hero-fade>${btn('/contact/', 'Schedule a consultation', 'light')}<a class="link-line" href="/services/">${roll('Explore services')}</a></div>
     </div>
     <div class="hero-name">${displayName('hero-display')}</div>
@@ -370,7 +370,7 @@ function home() {
     <div class="st-main">
       <h2 class="st-title" data-redact>We don’t just practise law; we engineer solutions.</h2>
       <div class="st-cols">
-        <p data-reveal>The chambers operates across the Saket District Courts, the Delhi High Court and the Supreme Court of India, handling matters of national significance as well as deeply personal matters for individuals and families.</p>
+        <p data-reveal>The chambers operates across the District Courts, the Delhi High Court and the Supreme Court of India, handling matters of national significance as well as deeply personal matters for individuals and families.</p>
         <p data-reveal>Advocates and chartered accountants work from one brief, so the legal answer and the financial answer arrive together, and nothing is lost in a hand-off.</p>
       </div>
       <a class="link-line" href="/about/">${roll('About the chambers')}</a>
@@ -485,7 +485,7 @@ ${faqSection(homeFaqs, '09')}`;
   return page({
     path: '/',
     title: `${site.firm} | Advocate, ${site.city}`,
-    description: `${site.firm}: litigation, corporate law and financial advisory in ${site.city}, before the Supreme Court of India, the Delhi High Court and the Saket District Courts.`,
+    description: `${site.firm}: litigation, corporate law and financial advisory in ${site.city}, before the Supreme Court of India, the Delhi High Court and the District Courts.`,
     body,
     cls: 'page-home',
   });
@@ -507,7 +507,7 @@ ${pageHero({
       <h2 class="fd-name" data-split>${site.name}</h2>
       <p class="fd-role" data-reveal>${site.panel}<span>Ministry of Law and Justice, Department of Legal Affairs (Judicial Section)</span></p>
       <p data-reveal>${site.name} is an advocate practising in ${site.city}. As Senior Panel Counsel for the Government of India, he represents the Union in litigation handled by the Judicial Section of the Department of Legal Affairs, and brings that experience of government litigation to his private practice.</p>
-      <p data-reveal>The chambers operates across the Saket District Courts, the Delhi High Court and the Supreme Court of India, handling matters of national significance as well as deeply personal matters for individuals and families. Advocates and chartered accountants work together on each brief, so that legal strategy and financial consequences are considered at the same time.</p>
+      <p data-reveal>The chambers operates across the District Courts, the Delhi High Court and the Supreme Court of India, handling matters of national significance as well as deeply personal matters for individuals and families. Advocates and chartered accountants work together on each brief, so that legal strategy and financial consequences are considered at the same time.</p>
       <div class="panel-card" data-reveal>
         ${staticMark(AR_LINES, 'panel-mark')}
         <div><p class="pc-k">Government panel</p><p class="pc-v">${site.panelFull}</p></div>
