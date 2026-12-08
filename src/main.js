@@ -226,8 +226,8 @@ function hero() {
     gsap.to(particles.uniforms.uIntro, { value: 1, duration: 3, ease: 'power3.out' });
   };
   if (canvas)
-    import('./particles.js').then(({ initParticles }) => {
-      particles = initParticles(canvas, { reduced });
+    import('./particles.js').then(async ({ initParticles }) => {
+      particles = await initParticles(canvas, { reduced });
       if (!particles) return;
       startParticles();
       ScrollTrigger.create({

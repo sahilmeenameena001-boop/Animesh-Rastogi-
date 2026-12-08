@@ -320,9 +320,9 @@ const pageHero = ({ kicker, title, text, crumbs = [], aside = '' }) => `
   </div>
 </section>`;
 
-const portrait = (cls = '') => `
+const portrait = (cls = '', src = 'ar-portrait', alt = `${site.name}, Advocate`) => `
 <div class="portrait ${cls}" data-blinds>
-  <div class="portrait-ph">${serifMark('portrait-mark')}</div>
+  ${img(src, alt)}
 </div>`;
 
 const seriesRows = (list = series) => `
@@ -354,7 +354,7 @@ function home() {
     <h1 class="hero-title" data-hero-title>Championing your cause, <em>shaping the future.</em></h1>
     <div class="hero-bottom">
       <p class="hero-sub" data-hero-fade>${site.sub} Litigation, corporate law and financial advisory, prepared by one team and argued from the District Courts to the Supreme Court of India.</p>
-      <div class="hero-ctas" data-hero-fade>${btn('/contact/', 'Schedule a consultation', 'light')}<a class="link-line" href="/services/">${roll('Explore services')}</a></div>
+      <div class="hero-ctas" data-hero-fade><a class="link-line" href="/services/">${roll('Explore services')}</a></div>
     </div>
     <div class="hero-name">${displayName('hero-display')}</div>
   </div>
@@ -501,7 +501,7 @@ ${pageHero({
 
 <section class="section founder founder-about">
   <div class="wrap fd-grid">
-    ${portrait('fd-portrait')}
+    ${portrait('fd-portrait', 'ar-gown', `${site.name} in his advocate's gown`)}
     <div class="fd-text">
       ${eyebrow('Founder', '01')}
       <h2 class="fd-name" data-split>${site.name}</h2>
@@ -513,6 +513,19 @@ ${pageHero({
         <div><p class="pc-k">Government panel</p><p class="pc-v">${site.panelFull}</p></div>
       </div>
     </div>
+  </div>
+</section>
+
+<section class="section ab-photos">
+  <div class="wrap ab-photo-grid">
+    <figure class="ab-photo ab-photo-wide">
+      <div class="ab-photo-media" data-blinds>${img('ar-speaking', `${site.name} addressing a conference at the Taj Mahal, New Delhi`)}</div>
+      <figcaption data-reveal>Addressing a conference at the Taj Mahal, New Delhi.</figcaption>
+    </figure>
+    <figure class="ab-photo">
+      <div class="ab-photo-media" data-blinds>${img('ar-desk', `${site.name} at his desk in chambers`)}</div>
+      <figcaption data-reveal>In chambers, preparing a brief.</figcaption>
+    </figure>
   </div>
 </section>
 

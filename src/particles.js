@@ -1,7 +1,6 @@
-// Hero particles: thousands of points gather into the AR "peak" mark, drift away from the pointer,
+// Hero particles: thousands of points gather into a portrait of Animesh Rastogi, drift away from the pointer,
 // and on scroll fall into an even grid, the ruled lines of a ledger. One draw call, all motion in the shader.
 import { WebGLRenderer, Scene, OrthographicCamera, BufferGeometry, BufferAttribute, ShaderMaterial, Points, AdditiveBlending, Vector2 } from 'three';
-import { AR_PEAK } from './marks.js';
 
 const vert = /* glsl */ `
 uniform float uTime, uIntro, uGrid, uSize, uPR;
@@ -12,7 +11,7 @@ attribute float aSeed;
 varying float vSeed, vAlpha;
 void main() {
   vec2 mark = uMarkPos + aMark * uMarkScale;
-  mark += vec2(sin(uTime * 0.6 + aSeed * 40.0), cos(uTime * 0.5 + aSeed * 31.0)) * (1.2 + aSeed * 1.6);
+  mark += vec2(sin(uTime * 0.6 + aSeed * 40.0), cos(uTime * 0.5 + aSeed * 31.0)) * (0.5 + aSeed * 0.9);
   vec2 scatter = aScatter * uRes;
   float t = smoothstep(0.0, 1.0, clamp(uIntro * 1.4 - aSeed * 0.4, 0.0, 1.0));
   vec2 p = mix(scatter, mark, t);
@@ -40,30 +39,46 @@ void main() {
   if (r > 0.5) discard;
   float a = smoothstep(0.5, 0.1, r) * vAlpha;
   vec3 col = mix(uA, uB, step(0.86, vSeed));
-  gl_FragColor = vec4(col, a * 0.9 * uDim);
+  gl_FragColor = vec4(col, a * 0.75 * uDim);
 }`;
 
-// Sample points from the filled shape of the mark (rasterised once on a 2D canvas).
-function sampleMark(count) {
-  const S = 360;
-  const cv = document.createElement('canvas');
-  cv.width = cv.height = S;
-  const ctx = cv.getContext('2d');
-  ctx.scale(S / 60, S / 60);
-  ctx.fill(new Path2D(AR_PEAK), 'evenodd');
-  const data = ctx.getImageData(0, 0, S, S).data;
-  const filled = [];
-  for (let y = 0; y < S; y += 2) for (let x = 0; x < S; x += 2) if (data[(y * S + x) * 4 + 3] > 128) filled.push(x, y);
-  const out = new Float32Array(count * 2);
-  for (let i = 0; i < count; i++) {
-    const k = (Math.random() * (filled.length / 2)) | 0;
-    out[i * 2] = (filled[k * 2] + Math.random() * 2) / S - 0.5; // -0.5..0.5
-    out[i * 2 + 1] = 0.5 - (filled[k * 2 + 1] + Math.random() * 2) / S;
-  }
-  return out;
+// The portrait is prepared offline (scripts/particle-portrait.py) as a density map: the background is cut
+// away, and brightness says how many points land there (light and edges dense, the dark suit sparse).
+// Points are drawn by rejection sampling, normalised so the image's height spans -0.5..0.5.
+const PORTRAIT = '/images/ar-particles.png';
+
+function loadImage(src) {
+  return new Promise((res, rej) => {
+    const im = new Image();
+    im.onload = () => res(im);
+    im.onerror = rej;
+    im.src = src;
+  });
 }
 
-export function initParticles(canvas, { reduced = false } = {}) {
+async function samplePortrait(count) {
+  const im = await loadImage(PORTRAIT);
+  const W = im.naturalWidth, H = im.naturalHeight;
+  const cv = document.createElement('canvas');
+  cv.width = W;
+  cv.height = H;
+  const ctx = cv.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(im, 0, 0);
+  const data = ctx.getImageData(0, 0, W, H).data;
+  const out = new Float32Array(count * 2);
+  let n = 0;
+  for (let guard = 0; n < count && guard < count * 400; guard++) {
+    const x = Math.random() * W, y = Math.random() * H;
+    const i = ((y | 0) * W + (x | 0)) * 4;
+    if (Math.random() * 255 >= data[i] * (data[i + 3] / 255)) continue;
+    out[n * 2] = (x - W / 2) / H;
+    out[n * 2 + 1] = 0.5 - y / H;
+    n++;
+  }
+  return { points: out, aspect: W / H };
+}
+
+export async function initParticles(canvas, { reduced = false } = {}) {
   let renderer;
   try {
     renderer = new WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'high-performance' });
@@ -71,13 +86,20 @@ export function initParticles(canvas, { reduced = false } = {}) {
     return null;
   }
   const small = innerWidth < 900;
-  const COUNT = small ? 2600 : 7000;
+  const COUNT = small ? 14000 : 38000;
   const pr = Math.min(devicePixelRatio, 1.75);
   renderer.setPixelRatio(pr);
   renderer.setClearColor(0x000000, 0);
 
   const geo = new BufferGeometry();
-  const mark = sampleMark(COUNT);
+  let portrait;
+  try {
+    portrait = await samplePortrait(COUNT);
+  } catch {
+    renderer.dispose();
+    return null;
+  }
+  const mark = portrait.points;
   const scatter = new Float32Array(COUNT * 2);
   const grid = new Float32Array(COUNT * 2);
   const seed = new Float32Array(COUNT);
@@ -101,7 +123,7 @@ export function initParticles(canvas, { reduced = false } = {}) {
     uTime: { value: 0 },
     uIntro: { value: reduced ? 1 : 0 },
     uGrid: { value: 0 },
-    uSize: { value: small ? 2.6 : 2.4 },
+    uSize: { value: small ? 1.6 : 1.5 },
     uPR: { value: pr },
     uRes: { value: new Vector2(1, 1) },
     uMouse: { value: new Vector2(9999, 9999) },
@@ -120,15 +142,17 @@ export function initParticles(canvas, { reduced = false } = {}) {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     renderer.setSize(w, h, false);
     uniforms.uRes.value.set(w, h);
+    // The scale is the portrait's height in pixels; it stands on a line above the display name.
     if (w < 900) {
-      uniforms.uMarkScale.value = Math.min(w * 0.82, h * 0.44);
-      uniforms.uMarkPos.value.set(w * 0.14, h * 0.1);
-      uniforms.uDim.value = 0.42; // a watermark behind the headline on small screens
-    } else {
-      uniforms.uDim.value = 1;
-      const sc = Math.min(h * 0.58, w * 0.33);
+      const sc = Math.min(h * 0.62, (w * 1.05) / portrait.aspect);
       uniforms.uMarkScale.value = sc;
-      uniforms.uMarkPos.value.set(w / 2 - sc / 2 - w * 0.05, h * 0.07);
+      uniforms.uMarkPos.value.set(w * 0.12, -h * 0.5 + h * 0.2 + sc / 2);
+      uniforms.uDim.value = 0.4; // a watermark behind the headline on small screens
+    } else {
+      uniforms.uDim.value = 0.85;
+      const sc = Math.min(h * 0.74, (w * 0.42) / portrait.aspect);
+      uniforms.uMarkScale.value = sc;
+      uniforms.uMarkPos.value.set(w / 2 - (sc * portrait.aspect) / 2 - w * 0.1, -h * 0.5 + h * 0.2 + sc / 2);
     }
   };
   size();
