@@ -38,17 +38,17 @@ export const PORTRAIT = {
 };
 
 export const HERITAGE = {
-  // Bombay High Court, Mumbai. Photograph: A.Savin, Wikimedia Commons, Free Art License 1.3.
-  // https://commons.wikimedia.org/wiki/File:Mumbai_03-2016_40_Bombay_High_Court.jpg
+  // Bombay High Court, Mumbai, floodlit at night. Photograph: Ronakshah1990, Wikimedia Commons, CC BY-SA 4.0
+  // (converted to black and white and cropped; the adaptation is shared under the same licence).
+  // https://commons.wikimedia.org/wiki/File:Bombay_High_Court_-_Lit_up_at_night_-_1.jpg
   hero: {
     image: '/images/heritage/bombay-hc.webp',
-    focal: '50% 22%', // object-position: keeps the central tower and spires in frame
-    opacity: 0.2, // peak opacity, reached around the portrait; the mask lowers it elsewhere
-    headlineOpacity: 0.04, // effective opacity behind the headline
-    mask: 0.85, // 0..1, how strongly the edges dissolve
+    focal: '50% 60%', // object-position of the full-bleed image
+    opacity: 0.42, // screen-blended, so the black sky disappears and only the lit facade shows
+    shade: 0.55, // darkness behind the headline (left edge)
     grain: 0.07, // archival grain opacity
     parallax: 12, // % the architecture drifts while the hero scrolls away
-    mobileOpacity: 0.1,
+    mobileOpacity: 0.35,
   },
   chambers: {
     image: '/images/heritage/bombay-hc-arcade.webp',
@@ -62,8 +62,7 @@ export function applyHeritageVars(root = document.documentElement) {
   const set = (k, v) => root.style.setProperty(k, String(v));
   set('--heritage-opacity', h.opacity);
   set('--heritage-opacity-mobile', h.mobileOpacity);
-  set('--heritage-headline', h.headlineOpacity / h.opacity);
-  set('--heritage-mask', h.mask);
+  set('--heritage-shade', h.shade);
   set('--heritage-focal', h.focal);
   set('--heritage-grain', h.grain);
   set('--chambers-watermark', HERITAGE.chambers.opacity);

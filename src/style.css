@@ -183,18 +183,20 @@ main, .footer { position: relative; z-index: 1; }
 .hero { position: relative; min-height: 100svh; overflow: hidden; background: radial-gradient(120% 90% at 78% 30%, #224b46 0%, #172c29 55%, #10211e 100%); }
 /* Hero layers: 01 brand gradient (.hero) > 02 Bombay High Court > 04 grain > 05 particles > 06 copy > 07 nav.
    Values come from src/visual-config.js via custom properties; the fallbacks below match its defaults. */
-.hero-heritage { position: absolute; inset: -8% -14% 0 14%; /* shifted so the tower stands behind the portrait */ z-index: 0; pointer-events: none; }
-.hh-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--heritage-focal, 50% 22%);
-  filter: grayscale(1); opacity: var(--heritage-opacity, 0.2);
-  /* Spatially varying visibility: strongest around the portrait, almost nothing behind the headline,
-     dissolving at every edge and into the section below. */
-  -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, var(--heritage-headline, 0.2)) 0%, rgba(0, 0, 0, var(--heritage-headline, 0.2)) 34%, #000 56%, rgba(0, 0, 0, 0.7) 100%), radial-gradient(70% 80% at 52% 34%, #000 35%, rgba(0, 0, 0, calc(1 - var(--heritage-mask, 0.85))) 100%), linear-gradient(180deg, #000 55%, transparent 92%);
-  -webkit-mask-composite: source-in, source-in;
-  mask-image: linear-gradient(90deg, rgba(0, 0, 0, var(--heritage-headline, 0.2)) 0%, rgba(0, 0, 0, var(--heritage-headline, 0.2)) 34%, #000 56%, rgba(0, 0, 0, 0.7) 100%), radial-gradient(70% 80% at 52% 34%, #000 35%, rgba(0, 0, 0, calc(1 - var(--heritage-mask, 0.85))) 100%), linear-gradient(180deg, #000 55%, transparent 92%);
-  mask-composite: intersect; }
-/* Localised darkness behind the portrait, so the architecture never competes with the face. */
-.hero-heritage::after { content: ''; position: absolute; inset: 0; background: radial-gradient(26% 40% at 46% 46%, rgba(16, 33, 30, 0.85) 0%, rgba(16, 33, 30, 0.55) 55%, transparent 100%); }
-@media (max-width: 900px) { .hero-heritage::after { background: radial-gradient(60% 40% at 50% 62%, rgba(16, 33, 30, 0.8), transparent); } }
+.hero-heritage { position: absolute; inset: -6% 0 0 0; z-index: 0; pointer-events: none; }
+/* Full-bleed, black and white. Screen blending lets the night sky vanish into the emerald, so only the
+   floodlit court shows, across the whole hero. Opacity and focal point come from src/visual-config.js. */
+.hh-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--heritage-focal, 50% 60%);
+  filter: grayscale(1); mix-blend-mode: screen; opacity: var(--heritage-opacity, 0.5); }
+/* Legibility and depth: darker behind the headline and the portrait's face, fading at the bottom. */
+.hero-heritage::after { content: ''; position: absolute; inset: 0; background:
+  radial-gradient(22% 34% at 68% 40%, rgba(16, 33, 30, 0.75), transparent 100%),
+  linear-gradient(90deg, rgba(16, 33, 30, var(--heritage-shade, 0.55)) 0%, rgba(16, 33, 30, 0.2) 50%, transparent 75%),
+  linear-gradient(180deg, transparent 70%, rgba(16, 33, 30, 0.85) 100%); }
+@media (max-width: 900px) {
+  .hh-photo { opacity: var(--heritage-opacity-mobile, 0.35); object-position: 42% 60%; }
+  .hero-heritage::after { background: linear-gradient(180deg, rgba(16, 33, 30, 0.2), rgba(16, 33, 30, 0.6) 70%, rgba(16, 33, 30, 0.9)); }
+}
 .hh-grain { position: absolute; inset: 0; z-index: 0; pointer-events: none; background: url('/images/heritage/grain.png'); opacity: var(--heritage-grain, 0.07); mix-blend-mode: overlay; }
 .hero-canvas { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; }
 /* Without WebGL: the authentic portrait, still, where the particles would stand. */

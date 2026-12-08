@@ -192,7 +192,8 @@ export const blogMeta = {
 // Third-party images that need a credit (shown in the footer of every page).
 export const credits = [
   ['Supreme Court of India photographs', 'Pinakpani', 'https://commons.wikimedia.org/wiki/File:Supreme_Court_of_India,_inside_buildings_01_(cropped).jpg', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/'],
-  ['Bombay High Court photograph', 'A.Savin', 'https://commons.wikimedia.org/wiki/File:Mumbai_03-2016_40_Bombay_High_Court.jpg', 'Free Art License 1.3', 'https://artlibre.org/licence/lal/en/'],
+  ['Bombay High Court photograph', 'Ronakshah1990', 'https://commons.wikimedia.org/wiki/File:Bombay_High_Court_-_Lit_up_at_night_-_1.jpg', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/'],
+  ['Bombay High Court arcade detail', 'A.Savin', 'https://commons.wikimedia.org/wiki/File:Mumbai_03-2016_40_Bombay_High_Court.jpg', 'Free Art License 1.3', 'https://artlibre.org/licence/lal/en/'],
   ['Contract photograph', 'Blogtrepreneur', 'https://commons.wikimedia.org/wiki/File:Legal_Contract_%26_Signature_-_Warm_Tones.jpg', 'CC BY 2.0', 'https://creativecommons.org/licenses/by/2.0/'],
 ];
 
