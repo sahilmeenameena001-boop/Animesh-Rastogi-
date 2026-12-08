@@ -429,11 +429,14 @@ function drum() {
     });
     tw.to({}, { duration: 0.6 });
     for (let i = 1; i < n; i++) tw.to(d, { rotationY: -i * step, duration: 0.5, ease: 'power2.inOut' }).to({}, { duration: 0.9 });
+    // The court behind the cards drifts slowly across the whole pin, like a camera easing past it.
+    const bg = $('.drum-bg img', pin);
+    if (bg) tw.fromTo(bg, { scale: 1.14, xPercent: 2 }, { scale: 1.04, xPercent: -2, ease: 'none', duration: tw.duration() }, 0);
     return () => {
       ScrollTrigger.removeEventListener('refreshInit', place);
       tw.scrollTrigger?.kill();
       tw.kill();
-      gsap.set([d, ...cards], { clearProps: 'all' });
+      gsap.set([d, ...cards, ...$$('.drum-bg img', pin)], { clearProps: 'all' });
       cards.forEach((c) => (c.style.filter = c.style.opacity = ''));
     };
   });

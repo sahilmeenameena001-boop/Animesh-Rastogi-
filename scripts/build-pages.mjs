@@ -435,6 +435,7 @@ ${ledger('03')}
 
 <section class="section drum-sec">
   <div class="drum-pin" data-drum>
+    <div class="drum-bg" aria-hidden="true"><img src="/images/sc-dome-stone.webp" alt="" loading="lazy" decoding="async"></div>
     <div class="wrap drum-head">
       ${eyebrow('Why the chambers', '05')}
       <h2 data-split>Our distinct <em>advantage</em></h2>
@@ -518,14 +519,13 @@ ${pageHero({
 
 <section class="section ab-photos">
   <div class="wrap ab-photo-grid">
-    <figure class="ab-photo ab-photo-wide">
-      <div class="ab-photo-media" data-blinds>${img('ar-speaking', `${site.name} addressing a conference at the Taj Mahal, New Delhi`)}</div>
-      <figcaption data-reveal>Addressing a conference at the Taj Mahal, New Delhi.</figcaption>
-    </figure>
     <figure class="ab-photo">
-      <div class="ab-photo-media" data-blinds>${img('ar-desk', `${site.name} at his desk in chambers`)}</div>
-      <figcaption data-reveal>In chambers, preparing a brief.</figcaption>
+      <div class="ab-photo-media" data-blinds>${img('ar-speaking', `${site.name} addressing a conference at the Taj Mahal, New Delhi`)}</div>
     </figure>
+    <div class="ab-photo-text">
+      ${eyebrow('Beyond the courtroom')}
+      <p class="ab-photo-quote" data-reveal>Addressing a conference at the Taj Mahal, New Delhi.</p>
+    </div>
   </div>
 </section>
 
@@ -924,12 +924,15 @@ ${pageHero({
       <button class="btn btn-solid" type="submit" data-magnetic>${roll('Send enquiry')}<span class="btn-ic">${arrow}</span></button>
       <p class="form-status" data-form-status role="status" aria-live="polite"></p>
     </form>
+    <div class="ct-side">
+    <figure class="ct-photo" data-blinds>${img('ar-desk', `${site.name} at his desk in chambers`)}</figure>
     <aside class="ct-card" data-dark>
       ${staticMark(AR_LINES, 'ct-mark')}
       <h2>The chambers</h2>
       <dl>${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
       <p class="ct-note">Consultations by appointment, in person or online.</p>
     </aside>
+    </div>
   </div>
 </section>`;
   return page({ path: '/contact/', title: `Contact | ${site.firm}`, description: `Contact ${site.firm} in ${site.city}.`, body });

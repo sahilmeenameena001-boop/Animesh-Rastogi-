@@ -1,6 +1,6 @@
 // Hero particles: thousands of points gather into a portrait of Animesh Rastogi, drift away from the pointer,
 // and on scroll fall into an even grid, the ruled lines of a ledger. One draw call, all motion in the shader.
-import { WebGLRenderer, Scene, OrthographicCamera, BufferGeometry, BufferAttribute, ShaderMaterial, Points, AdditiveBlending, Vector2 } from 'three';
+import { WebGLRenderer, Scene, OrthographicCamera, BufferGeometry, BufferAttribute, ShaderMaterial, Points, NormalBlending, Vector2 } from 'three';
 
 const vert = /* glsl */ `
 uniform float uTime, uIntro, uGrid, uSize, uPR;
@@ -8,7 +8,9 @@ uniform vec2 uRes, uMouse, uMarkPos;
 uniform float uMarkScale;
 attribute vec2 aMark, aScatter, aGrid;
 attribute float aSeed;
+attribute vec3 aColor;
 varying float vSeed, vAlpha;
+varying vec3 vColor;
 void main() {
   vec2 mark = uMarkPos + aMark * uMarkScale;
   mark += vec2(sin(uTime * 0.6 + aSeed * 40.0), cos(uTime * 0.5 + aSeed * 31.0)) * (0.5 + aSeed * 0.9);
@@ -25,12 +27,14 @@ void main() {
   gl_Position = vec4(p / (uRes * 0.5), 0.0, 1.0);
   gl_PointSize = uSize * uPR * (0.7 + aSeed * 0.9) * mix(1.0, 0.75, g);
   vSeed = aSeed;
+  vColor = aColor;
   vAlpha = mix(0.25, 1.0, t) * (1.0 - uGrid * 0.35);
 }`;
 
 const frag = /* glsl */ `
 precision mediump float;
 varying float vSeed, vAlpha;
+varying vec3 vColor;
 uniform vec3 uA, uB;
 uniform float uDim;
 void main() {
@@ -38,8 +42,12 @@ void main() {
   float r = length(c);
   if (r > 0.5) discard;
   float a = smoothstep(0.5, 0.1, r) * vAlpha;
-  vec3 col = mix(uA, uB, step(0.86, vSeed));
-  gl_FragColor = vec4(col, a * 0.75 * uDim);
+  // The photo's own colour, lifted so the black gown still reads on the dark green, with a
+  // light dusting of the stone and bronze accents through it.
+  vec3 photo = pow(vColor, vec3(0.72)) * 1.22;
+  photo = max(photo, mix(uA, uB, 0.5) * 0.3);
+  vec3 col = mix(photo, mix(uA, uB, step(0.5, vSeed)), step(0.93, vSeed));
+  gl_FragColor = vec4(col, a * 0.85 * uDim);
 }`;
 
 // The portrait is prepared offline (scripts/particle-portrait.py) as a density map: the background is cut
@@ -58,24 +66,29 @@ function loadImage(src) {
 
 async function samplePortrait(count) {
   const im = await loadImage(PORTRAIT);
-  const W = im.naturalWidth, H = im.naturalHeight;
+  const W = im.naturalWidth / 2, H = im.naturalHeight; // left half colour, right half density
   const cv = document.createElement('canvas');
-  cv.width = W;
+  cv.width = W * 2;
   cv.height = H;
   const ctx = cv.getContext('2d', { willReadFrequently: true });
   ctx.drawImage(im, 0, 0);
-  const data = ctx.getImageData(0, 0, W, H).data;
-  const out = new Float32Array(count * 2);
+  const data = ctx.getImageData(0, 0, W * 2, H).data;
+  const points = new Float32Array(count * 2);
+  const colors = new Float32Array(count * 3);
   let n = 0;
   for (let guard = 0; n < count && guard < count * 400; guard++) {
     const x = Math.random() * W, y = Math.random() * H;
-    const i = ((y | 0) * W + (x | 0)) * 4;
-    if (Math.random() * 255 >= data[i] * (data[i + 3] / 255)) continue;
-    out[n * 2] = (x - W / 2) / H;
-    out[n * 2 + 1] = 0.5 - y / H;
+    const row = (y | 0) * W * 2;
+    if (Math.random() * 255 >= data[(row + W + (x | 0)) * 4]) continue;
+    const c = (row + (x | 0)) * 4;
+    points[n * 2] = (x - W / 2) / H;
+    points[n * 2 + 1] = 0.5 - y / H;
+    colors[n * 3] = data[c] / 255;
+    colors[n * 3 + 1] = data[c + 1] / 255;
+    colors[n * 3 + 2] = data[c + 2] / 255;
     n++;
   }
-  return { points: out, aspect: W / H };
+  return { points, colors, aspect: W / H };
 }
 
 export async function initParticles(canvas, { reduced = false } = {}) {
@@ -118,6 +131,7 @@ export async function initParticles(canvas, { reduced = false } = {}) {
   geo.setAttribute('aScatter', new BufferAttribute(scatter, 2));
   geo.setAttribute('aGrid', new BufferAttribute(grid, 2));
   geo.setAttribute('aSeed', new BufferAttribute(seed, 1));
+  geo.setAttribute('aColor', new BufferAttribute(portrait.colors, 3));
 
   const uniforms = {
     uTime: { value: 0 },
@@ -133,7 +147,7 @@ export async function initParticles(canvas, { reduced = false } = {}) {
     uB: { value: [0.76, 0.647, 0.498] },
     uDim: { value: 1 },
   };
-  const mat = new ShaderMaterial({ uniforms, vertexShader: vert, fragmentShader: frag, transparent: true, depthWrite: false, blending: AdditiveBlending });
+  const mat = new ShaderMaterial({ uniforms, vertexShader: vert, fragmentShader: frag, transparent: true, depthWrite: false, blending: NormalBlending });
   const scene = new Scene();
   scene.add(new Points(geo, mat));
   const camera = new OrthographicCamera(-1, 1, 1, -1, 0, 1);

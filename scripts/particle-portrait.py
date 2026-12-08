@@ -2,7 +2,8 @@
 
 Usage:  python -I scripts/particle-portrait.py <cut-out RGBA png> [keep 0..1 of the figure's height, from the top]
 The input is the portrait with its background removed (for example with rembg).
-Writes public/images/ar-particles.png: grey = how densely particles gather there, alpha = the figure.
+Writes public/images/ar-particles.png, two halves side by side: on the left the photo's colours
+(each particle takes the colour under it), on the right the density (how many particles land there).
 Light areas and facial edges come out dense, the dark suit sparse but still outlined, and the
 bottom of the bust fades away so the figure dissolves into the hero instead of ending on a hard line.
 """
@@ -50,7 +51,13 @@ for y in range(H):
     fade.putpixel((0, y), int(255 * (1 - min(max(k, 0), 1)) ** 1.6))
 alpha = ImageChops.multiply(alpha, fade.resize((W, H)))
 
-out = Image.merge('RGBA', (d, d, d, alpha))
+# One opaque image, two halves (opaque so the browser never premultiplies the colours away):
+# left = the photo's own colour for each point, right = density x figure mask.
+colour = src.convert('RGB')
+dens = ImageChops.multiply(d, alpha)
+out = Image.new('RGB', (W * 2, H))
+out.paste(colour, (0, 0))
+out.paste(Image.merge('RGB', (dens, dens, dens)), (W, 0))
 dest = ROOT / 'public' / 'images' / 'ar-particles.png'
 out.save(dest, optimize=True)
 print(dest.name, out.size)
