@@ -6,6 +6,7 @@ import { SplitText } from 'gsap/SplitText';
 import { MorphSVGPlugin } from 'gsap/MorphSVGPlugin';
 import Lenis from 'lenis';
 import { AR_SERIF, AR_PEAK, AR_LINES } from './marks.js';
+import { HERITAGE, PORTRAIT, applyHeritageVars } from './visual-config.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText, MorphSVGPlugin);
 
@@ -15,6 +16,7 @@ const html = document.documentElement;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
 const mm = gsap.matchMedia();
+applyHeritageVars();
 const SHAPES = { serif: AR_SERIF, peak: AR_PEAK, lines: AR_LINES };
 const ORDER = ['peak', 'lines', 'serif'];
 
@@ -228,7 +230,16 @@ function hero() {
   if (canvas)
     import('./particles.js').then(async ({ initParticles }) => {
       particles = await initParticles(canvas, { reduced });
-      if (!particles) return;
+      if (!particles) {
+        // No WebGL (or the maps failed): show the authentic portrait, still, in the same place.
+        const still = new Image();
+        still.className = 'hero-static';
+        still.src = PORTRAIT.staticImage;
+        still.alt = '';
+        still.setAttribute('aria-hidden', 'true');
+        canvas.replaceWith(still);
+        return;
+      }
       startParticles();
       ScrollTrigger.create({
         trigger: el,
@@ -238,6 +249,11 @@ function hero() {
         onUpdate: (self) => (particles.uniforms.uGrid.value = self.progress),
       });
     });
+
+  // The court drifts with restrained depth as the hero scrolls away, and fades before the ivory section.
+  const heritage = $('[data-heritage]', el);
+  if (heritage && !reduced)
+    gsap.to(heritage, { yPercent: HERITAGE.hero.parallax, opacity: 0, ease: 'none', scrollTrigger: { trigger: el, start: 'top top', end: 'bottom top', scrub: true } });
 
   const split = SplitText.create(title, { type: 'lines', mask: 'lines', linesClass: 'split-line' });
   gsap.set([title, ...fades, $('.hero-display', el)], { visibility: 'visible' });

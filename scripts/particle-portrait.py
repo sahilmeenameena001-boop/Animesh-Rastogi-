@@ -1,11 +1,20 @@
-"""Build the hero's particle portrait density map.
+"""Build the hero's particle portrait maps from the authentic portrait.
 
 Usage:  python -I scripts/particle-portrait.py <cut-out RGBA png> [keep 0..1 of the figure's height, from the top]
-The input is the portrait with its background removed (for example with rembg).
-Writes public/images/ar-particles.png, two halves side by side: on the left the photo's colours
-(each particle takes the colour under it), on the right the density (how many particles land there).
-Light areas and facial edges come out dense, the dark suit sparse but still outlined, and the
-bottom of the bust fades away so the figure dissolves into the hero instead of ending on a hard line.
+The input is the portrait with its background removed (for example with rembg). Nothing about the
+face is redrawn or retouched: every map below is measured from the photograph's own pixels.
+
+Writes public/images/ar-particles.png, three panels side by side, all the same size:
+  1. colour   the photo's own RGB (used for luminance and an optional touch of true colour)
+  2. R density  how many particles land here (brightness, edges, silhouette rim; bust fades out)
+     G edge     local contrast / contour strength (eyes, brows, spectacles, beard, lapels)
+     B face     1 inside the head, falling to 0 below the shoulders
+  3. R depth    a rough depth proxy: nearer the face centre and lit = nearer the viewer
+     G lum      luminance inside the figure (contrast-stretched, not equalised, so dark features stay dark)
+     B shadow   how deep in shadow the pixel sits relative to its neighbourhood
+The panels are opaque so the browser never premultiplies the data away.
+
+Also writes public/images/ar-portrait-static.webp, the cut-out portrait used when WebGL is unavailable.
 """
 import sys
 from pathlib import Path
@@ -23,41 +32,66 @@ b = t + int((b - t) * keep)
 src = src.crop((l, t, r, b))
 l2, _, r2, _ = src.getchannel('A').point(lambda a: 255 if a > 40 else 0).getbbox()
 src = src.crop((l2, 0, r2, src.height))
-src.thumbnail((520, 520))
+src.thumbnail((640, 640))
 W, H = src.size
 alpha = src.getchannel('A').filter(ImageFilter.GaussianBlur(0.6))
+solid = alpha.point(lambda a: 255 if a > 128 else 0)
 
-lum = ImageOps.autocontrast(src.convert('RGB').convert('L'), cutoff=1)
-edges = lum.filter(ImageFilter.FIND_EDGES).filter(ImageFilter.GaussianBlur(0.8))
-edges = ImageOps.autocontrast(edges, cutoff=2)
+grey = src.convert('RGB').convert('L')
+lum = ImageOps.autocontrast(grey, cutoff=1)
+
+# Contours: fine edges (eyes, spectacles, beard) and local contrast against a blurred neighbourhood.
+fine = lum.filter(ImageFilter.FIND_EDGES).filter(ImageFilter.GaussianBlur(0.7))
+local = ImageChops.difference(lum, lum.filter(ImageFilter.GaussianBlur(6)))
+edge = ImageOps.autocontrast(ImageChops.add(fine, local), cutoff=2)
+shadow = ImageOps.autocontrast(ImageChops.subtract(lum.filter(ImageFilter.GaussianBlur(10)), lum), cutoff=2)
 rim = alpha.filter(ImageFilter.FIND_EDGES).filter(ImageFilter.MaxFilter(3))
 
-# density = floor inside the figure + brightness (curved) + edge detail + the silhouette rim
-d = lum.point(lambda v: int(10 + 245 * (v / 255) ** 1.8))
-d = ImageChops.add(d, edges.point(lambda v: int(v * 0.45)))
-d = ImageChops.lighter(d, rim.point(lambda v: int(v * 0.6)))
-
-# The face is the focal point: full density in the head, the gown below it quieter.
-focus = Image.new('L', (1, H))
+# Where the head ends: the first row (from the top) where the silhouette widens past 62% of its
+# widest, i.e. the shoulders. Found from the mask, so it works for any portrait.
+px = solid.load()
+widths = [sum(1 for x in range(W) if px[x, y]) for y in range(H)]
+widest = max(widths)
+neck = next((y for y in range(int(H * 0.2), H) if widths[y] > widest * 0.62), int(H * 0.45))
+face = Image.new('L', (1, H))
 for y in range(H):
-    k = min(max((y / H - 0.42) / 0.12, 0), 1)
-    focus.putpixel((0, y), int(255 * (1 - 0.45 * k)))
-d = ImageChops.multiply(d, focus.resize((W, H)))
+    k = min(max((y - (neck - H * 0.04)) / (H * 0.1), 0), 1)
+    face.putpixel((0, y), int(255 * (1 - k)))
+face = ImageChops.multiply(face.resize((W, H)), solid)
 
-# Fade the lowest quarter of the bust to nothing.
+# Depth proxy: lit and close to the face's centre line comes forward; the gown's edges recede.
+bbox_head = solid.crop((0, 0, W, max(neck, 1))).getbbox() or (0, 0, W, neck)
+cx = (bbox_head[0] + bbox_head[2]) / 2
+radial = Image.new('L', (W, 1))
+for x in range(W):
+    radial.putpixel((x, 0), int(255 * max(0.0, 1 - abs(x - cx) / (W * 0.55))))
+radial = radial.resize((W, H))
+depth = ImageChops.add(ImageChops.multiply(radial, Image.new('L', (W, H), 170)), ImageChops.multiply(lum, Image.new('L', (W, H), 85)))
+depth = ImageChops.multiply(depth, solid)
+
+# Density: floor + brightness (curved) + contour detail + silhouette rim. The face multiplier and
+# the final adaptive balance are applied in the browser from src/visual-config.js.
+d = lum.point(lambda v: int(10 + 245 * (v / 255) ** 1.8))
+d = ImageChops.add(d, edge.point(lambda v: int(v * 0.5)))
+d = ImageChops.lighter(d, rim.point(lambda v: int(v * 0.5)))
+
+# Fade the lowest part of the bust to nothing.
 fade = Image.new('L', (1, H))
 for y in range(H):
     k = (y / H - 0.78) / 0.22
     fade.putpixel((0, y), int(255 * (1 - min(max(k, 0), 1)) ** 1.6))
 alpha = ImageChops.multiply(alpha, fade.resize((W, H)))
-
-# One opaque image, two halves (opaque so the browser never premultiplies the colours away):
-# left = the photo's own colour for each point, right = density x figure mask.
-colour = src.convert('RGB')
 dens = ImageChops.multiply(d, alpha)
-out = Image.new('RGB', (W * 2, H))
-out.paste(colour, (0, 0))
-out.paste(Image.merge('RGB', (dens, dens, dens)), (W, 0))
+
+out = Image.new('RGB', (W * 3, H))
+out.paste(src.convert('RGB'), (0, 0))
+out.paste(Image.merge('RGB', (dens, ImageChops.multiply(edge, solid), face)), (W, 0))
+out.paste(Image.merge('RGB', (depth, ImageChops.multiply(lum, solid), ImageChops.multiply(shadow, solid))), (W * 2, 0))
 dest = ROOT / 'public' / 'images' / 'ar-particles.png'
 out.save(dest, optimize=True)
-print(dest.name, out.size)
+print(dest.name, out.size, 'neck at', round(neck / H, 2))
+
+# Static fallback (no WebGL): the authentic cut-out, softly faded at the bottom like the particles.
+still = src.copy()
+still.putalpha(alpha)
+still.save(ROOT / 'public' / 'images' / 'ar-portrait-static.webp', 'WEBP', quality=82)

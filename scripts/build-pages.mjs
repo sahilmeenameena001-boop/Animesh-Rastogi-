@@ -345,6 +345,10 @@ const seriesRows = (list = series) => `
 function home() {
   const body = `
 <section class="hero" data-dark data-hero>
+  <div class="hero-heritage" aria-hidden="true" data-heritage>
+    <img class="hh-photo" src="/images/heritage/bombay-hc.webp" alt="" decoding="async" fetchpriority="low">
+  </div>
+  <div class="hh-grain" aria-hidden="true"></div>
   <canvas class="hero-canvas" data-particles aria-hidden="true"></canvas>
   <div class="hero-inner wrap">
     <div class="hero-top">
@@ -362,6 +366,7 @@ function home() {
 </section>
 
 <section class="section statement">
+  <div class="st-watermark" aria-hidden="true"><img src="/images/heritage/bombay-hc-arcade.webp" alt="" loading="lazy" decoding="async"></div>
   <div class="wrap st-grid">
     <div class="st-side">
       ${eyebrow('The chambers', '01')}

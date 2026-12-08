@@ -181,7 +181,28 @@ main, .footer { position: relative; z-index: 1; }
    Home hero
    ========================================================================== */
 .hero { position: relative; min-height: 100svh; overflow: hidden; background: radial-gradient(120% 90% at 78% 30%, #224b46 0%, #172c29 55%, #10211e 100%); }
-.hero-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Hero layers: 01 brand gradient (.hero) > 02 Bombay High Court > 04 grain > 05 particles > 06 copy > 07 nav.
+   Values come from src/visual-config.js via custom properties; the fallbacks below match its defaults. */
+.hero-heritage { position: absolute; inset: -8% -14% 0 14%; /* shifted so the tower stands behind the portrait */ z-index: 0; pointer-events: none; }
+.hh-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--heritage-focal, 50% 22%);
+  filter: grayscale(1); opacity: var(--heritage-opacity, 0.2);
+  /* Spatially varying visibility: strongest around the portrait, almost nothing behind the headline,
+     dissolving at every edge and into the section below. */
+  -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, var(--heritage-headline, 0.2)) 0%, rgba(0, 0, 0, var(--heritage-headline, 0.2)) 34%, #000 56%, rgba(0, 0, 0, 0.7) 100%), radial-gradient(70% 80% at 52% 34%, #000 35%, rgba(0, 0, 0, calc(1 - var(--heritage-mask, 0.85))) 100%), linear-gradient(180deg, #000 55%, transparent 92%);
+  -webkit-mask-composite: source-in, source-in;
+  mask-image: linear-gradient(90deg, rgba(0, 0, 0, var(--heritage-headline, 0.2)) 0%, rgba(0, 0, 0, var(--heritage-headline, 0.2)) 34%, #000 56%, rgba(0, 0, 0, 0.7) 100%), radial-gradient(70% 80% at 52% 34%, #000 35%, rgba(0, 0, 0, calc(1 - var(--heritage-mask, 0.85))) 100%), linear-gradient(180deg, #000 55%, transparent 92%);
+  mask-composite: intersect; }
+/* Localised darkness behind the portrait, so the architecture never competes with the face. */
+.hero-heritage::after { content: ''; position: absolute; inset: 0; background: radial-gradient(26% 40% at 46% 46%, rgba(16, 33, 30, 0.85) 0%, rgba(16, 33, 30, 0.55) 55%, transparent 100%); }
+@media (max-width: 900px) { .hero-heritage::after { background: radial-gradient(60% 40% at 50% 62%, rgba(16, 33, 30, 0.8), transparent); } }
+.hh-grain { position: absolute; inset: 0; z-index: 0; pointer-events: none; background: url('/images/heritage/grain.png'); opacity: var(--heritage-grain, 0.07); mix-blend-mode: overlay; }
+.hero-canvas { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; }
+/* Without WebGL: the authentic portrait, still, where the particles would stand. */
+.hero-static { position: absolute; z-index: 1; right: 10%; bottom: 20%; height: 74%; width: auto; max-width: 42%; object-fit: contain; object-position: bottom; opacity: 0.85; filter: saturate(0.85); pointer-events: none; }
+@media (max-width: 900px) {
+  .hh-photo { opacity: var(--heritage-opacity-mobile, 0.1); }
+  .hero-static { right: -6%; height: 62%; max-width: 100%; opacity: 0.35; }
+}
 .hero-inner { position: relative; z-index: 2; min-height: 100svh; display: grid; grid-template-rows: auto 1fr auto auto; padding-top: calc(var(--header-h) + 40px); padding-bottom: 28px; pointer-events: none; }
 .hero-inner a, .hero-inner .btn { pointer-events: auto; }
 .hero-top { display: flex; justify-content: space-between; gap: 20px; font: 500 0.72rem/1.5 var(--sans); letter-spacing: 0.22em; text-transform: uppercase; color: rgba(236, 234, 227, 0.62); }
@@ -205,6 +226,14 @@ main, .footer { position: relative; z-index: 1; }
 /* ==========================================================================
    Statement (redaction reveal)
    ========================================================================== */
+.statement { overflow: hidden; }
+/* Chambers: an oversized Gothic arcade from the Bombay High Court, faint and warm, under the left column. */
+.st-watermark { position: absolute; z-index: 0; left: -3%; top: 6%; bottom: -6%; width: 36%; pointer-events: none; opacity: var(--chambers-watermark, 0.06);
+  -webkit-mask-image: linear-gradient(90deg, #000 40%, transparent), linear-gradient(180deg, transparent, #000 25%, #000 70%, transparent); -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, #000 40%, transparent), linear-gradient(180deg, transparent, #000 25%, #000 70%, transparent); mask-composite: intersect; }
+.st-watermark img { width: 100%; height: 100%; object-fit: cover; object-position: 30% 50%; filter: grayscale(0.3); }
+.statement .st-grid { position: relative; z-index: 1; }
+@media (max-width: 900px) { .st-watermark { width: 70%; opacity: calc(var(--chambers-watermark, 0.06) * 0.7); } }
 .st-grid { display: grid; grid-template-columns: 1fr 2.4fr; gap: clamp(40px, 6vw, 100px); }
 .st-title { font-size: clamp(2.3rem, 1.3rem + 3.6vw, 5rem); margin-bottom: clamp(40px, 5vw, 70px); }
 .st-title .rd-line { position: relative; }
