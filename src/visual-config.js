@@ -4,7 +4,8 @@
 
 export const PORTRAIT = {
   // Maps built from the authentic portrait by scripts/particle-portrait.py (nothing is redrawn).
-  maps: '/images/ar-particles.png',
+  maps: '/images/ar-particles.webp', // lossless measurement maps
+  colour: '/images/ar-particles-colour.webp', // the photo's own colour, same size
   // Shown in place of the particles when WebGL is unavailable.
   staticImage: '/images/ar-portrait-static.webp',
 

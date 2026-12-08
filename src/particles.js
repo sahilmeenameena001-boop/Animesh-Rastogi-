@@ -91,15 +91,19 @@ function loadImage(src) {
   });
 }
 
-async function samplePortrait(count) {
-  const im = await loadImage(CFG.maps);
-  const W = im.naturalWidth / 3, H = im.naturalHeight; // three panels, see scripts/particle-portrait.py
+const readPixels = (im) => {
   const cv = document.createElement('canvas');
-  cv.width = W * 3;
-  cv.height = H;
+  cv.width = im.naturalWidth;
+  cv.height = im.naturalHeight;
   const ctx = cv.getContext('2d', { willReadFrequently: true });
   ctx.drawImage(im, 0, 0);
-  const data = ctx.getImageData(0, 0, W * 3, H).data;
+  return ctx.getImageData(0, 0, cv.width, cv.height).data;
+};
+
+async function samplePortrait(count) {
+  const [mapsImg, colourImg] = await Promise.all([loadImage(CFG.maps), loadImage(CFG.colour)]);
+  const W = colourImg.naturalWidth, H = colourImg.naturalHeight; // maps: two panels of W x H side by side
+  const maps = readPixels(mapsImg), photo = readPixels(colourImg);
 
   const P = Object.fromEntries(Object.entries(CFG.palette).map(([k, v]) => [k, hex(v)]));
   const faceRamp = [[0, P.emerald], [0.2, P.jade], [0.42, P.gold], [0.75, P.ivory], [1, P.ivory]];
@@ -115,28 +119,28 @@ async function samplePortrait(count) {
   let n = 0;
   for (let guard = 0; n < count && guard < count * 600; guard++) {
     const x = Math.random() * W, y = Math.random() * H;
-    const row = (y | 0) * W * 3, col = x | 0;
-    const i1 = (row + col) * 4, i2 = (row + W + col) * 4, i3 = (row + W * 2 + col) * 4;
-    const dens = data[i2] / 255, edge = data[i2 + 1] / 255, face = data[i2 + 2] / 255;
+    const yi = y | 0, xi = x | 0;
+    const i1 = (yi * W + xi) * 4, i2 = (yi * W * 2 + xi) * 4, i3 = i2 + W * 4;
+    const dens = maps[i2] / 255, edge = maps[i2 + 1] / 255, face = maps[i2 + 2] / 255;
     // Adaptive sampling: full weight on the face, reduced on clothing, extra on facial contours.
-    const lumMap = data[i3 + 1] / 255;
+    const lumMap = maps[i3 + 1] / 255;
     // Contour boost only on lit contours: dark features (frames, pupils, beard shadow) stay as gaps,
     // which is what draws them.
     const w = dens * (bodyWeight + (1 - bodyWeight) * face) + CFG.edgeDensity * edge * face * dens * lumMap;
     if (Math.random() >= Math.min(1, Math.pow(w, CFG.contrast))) continue;
 
-    const lum = lumMap, shadow = data[i3 + 2] / 255;
+    const lum = lumMap, shadow = maps[i3 + 2] / 255;
     let c = mix3(ramp(bodyRamp, lum), ramp(faceRamp, lum), face);
     c = mix3(c, P.emerald, shadow * 0.35); // deepen local shadow
     if (edge > 0.6 && Math.random() < 0.1) c = face > 0.5 ? P.champagne : P.aqua; // a few contours only
-    const photo = [data[i1] / 255, data[i1 + 1] / 255, data[i1 + 2] / 255].map((v) => Math.max(Math.pow(v, 0.75) * 1.15, 0.12));
-    c = mix3(c, photo, CFG.photoColour);
+    const tint = [photo[i1] / 255, photo[i1 + 1] / 255, photo[i1 + 2] / 255].map((v) => Math.max(Math.pow(v, 0.75) * 1.15, 0.12));
+    c = mix3(c, tint, CFG.photoColour);
 
     points[n * 2] = (x - W / 2) / H;
     points[n * 2 + 1] = 0.5 - y / H;
     colors.set(c, n * 3);
     detail[n] = clamp01(face * 0.75 + edge * face * 0.5);
-    depth[n] = data[i3] / 255;
+    depth[n] = maps[i3] / 255;
     edges[n] = edge * face;
     accent[n] = Math.random() < CFG.accentShare ? 1 : 0;
     n++;

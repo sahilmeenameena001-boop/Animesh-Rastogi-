@@ -4,12 +4,12 @@ Usage:  python -I scripts/particle-portrait.py <cut-out RGBA png> [keep 0..1 of 
 The input is the portrait with its background removed (for example with rembg). Nothing about the
 face is redrawn or retouched: every map below is measured from the photograph's own pixels.
 
-Writes public/images/ar-particles.png, three panels side by side, all the same size:
-  1. colour   the photo's own RGB (used for luminance and an optional touch of true colour)
-  2. R density  how many particles land here (brightness, edges, silhouette rim; bust fades out)
+Writes public/images/ar-particles-colour.webp (lossy): the photo's own RGB, for a touch of true colour,
+and public/images/ar-particles.webp (lossless), two panels side by side, both the same size as the colour:
+  1. R density  how many particles land here (brightness, edges, silhouette rim; bust fades out)
      G edge     local contrast / contour strength (eyes, brows, spectacles, beard, lapels)
      B face     1 inside the head, falling to 0 below the shoulders
-  3. R depth    a rough depth proxy: nearer the face centre and lit = nearer the viewer
+  2. R depth    a rough depth proxy: nearer the face centre and lit = nearer the viewer
      G lum      luminance inside the figure (contrast-stretched, not equalised, so dark features stay dark)
      B shadow   how deep in shadow the pixel sits relative to its neighbourhood
 The panels are opaque so the browser never premultiplies the data away.
@@ -32,7 +32,7 @@ b = t + int((b - t) * keep)
 src = src.crop((l, t, r, b))
 l2, _, r2, _ = src.getchannel('A').point(lambda a: 255 if a > 40 else 0).getbbox()
 src = src.crop((l2, 0, r2, src.height))
-src.thumbnail((640, 640))
+src.thumbnail((480, 480))
 W, H = src.size
 alpha = src.getchannel('A').filter(ImageFilter.GaussianBlur(0.6))
 solid = alpha.point(lambda a: 255 if a > 128 else 0)
@@ -83,13 +83,13 @@ for y in range(H):
 alpha = ImageChops.multiply(alpha, fade.resize((W, H)))
 dens = ImageChops.multiply(d, alpha)
 
-out = Image.new('RGB', (W * 3, H))
-out.paste(src.convert('RGB'), (0, 0))
-out.paste(Image.merge('RGB', (dens, ImageChops.multiply(edge, solid), face)), (W, 0))
-out.paste(Image.merge('RGB', (depth, ImageChops.multiply(lum, solid), ImageChops.multiply(shadow, solid))), (W * 2, 0))
-dest = ROOT / 'public' / 'images' / 'ar-particles.png'
-out.save(dest, optimize=True)
-print(dest.name, out.size, 'neck at', round(neck / H, 2))
+out = Image.new('RGB', (W * 2, H))
+out.paste(Image.merge('RGB', (dens, ImageChops.multiply(edge, solid), face)), (0, 0))
+out.paste(Image.merge('RGB', (depth, ImageChops.multiply(lum, solid), ImageChops.multiply(shadow, solid))), (W, 0))
+img = ROOT / 'public' / 'images'
+out.save(img / 'ar-particles.webp', 'WEBP', lossless=True, method=6)
+src.convert('RGB').save(img / 'ar-particles-colour.webp', 'WEBP', quality=80)
+print('ar-particles.webp', out.size, 'neck at', round(neck / H, 2))
 
 # Static fallback (no WebGL): the authentic cut-out, softly faded at the bottom like the particles.
 still = src.copy()
