@@ -401,7 +401,7 @@ function blinds() {
 function pillarsIn() {
   const row = $('[data-pillars]');
   if (!row || reduced) return;
-  gsap.from($$('.pl', row), { y: 120, opacity: 0, duration: 1.3, ease: 'expo.out', stagger: 0.12, scrollTrigger: { trigger: row, start: 'top 85%', once: true } });
+  gsap.from($$('.pa', row), { y: 40, opacity: 0, duration: 1.1, ease: 'expo.out', stagger: 0.06, scrollTrigger: { trigger: row, start: 'top 85%', once: true } });
 }
 function ledgerRows() {
   $$('[data-ledger-row]').forEach((row) => {

@@ -2,7 +2,7 @@
 // Run with `npm run pages` (also runs automatically before `npm run dev` and `npm run build`).
 import { mkdirSync, writeFileSync, rmSync, existsSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { site, forums, pillars, mission, advantages, homeFaqs, blogMeta, credits, series } from '../src/content.mjs';
+import { site, forums, pillars, defaultSteps, mission, advantages, homeFaqs, blogMeta, credits, series } from '../src/content.mjs';
 import { AR_SERIF, AR_SERIF_CUTS, AR_PEAK, AR_LINES, DISPLAY, DISPLAY_VIEWBOX, WORDMARK, WORDMARK_VIEWBOX, CHAMBERS, CHAMBERS_VIEWBOX } from '../src/marks.js';
 import { loadArticles } from './blog.mjs';
 
@@ -64,8 +64,7 @@ const PROCEDURES = [
   'suspension of sentence', 'grant of leave', 'counter-affidavits', 'criminal complaints', 'complaint cases', 'criminal trials',
   'cheque dishonour', 'demand notice', 'legal demand notice', 'bail', 'injunctions', 'arbitration', 'mediation',
   'divorce', 'judicial separation', 'legal separation', 'child custody', 'maintenance', 'domestic violence',
-  'incorporation', 'insolvency', 'gst registration', 'gst returns', 'gst notices', 'income tax returns', 'statutory audits', 'internal audits',
-  'tax audits', 'business valuation', 'financial due diligence', 'virtual cfo',
+  'incorporation', 'insolvency', 'anticipatory bail', 'trademark registration', 'title due diligence', 'mutual consent divorce',
 ].sort((a, b) => b.length - a.length);
 const SMALL = new Set(['and', 'of', 'in', 'the', 'to', 'for', 'on', 'under']);
 const proper = (m) =>
@@ -175,7 +174,7 @@ function footer() {
     <div class="ft-grid">
       <div class="ft-brand">
         <a class="brand brand-light" href="/" aria-label="${esc(site.firm)}, home">${mark('brand-mark')}${wordmark()}</a>
-        <p class="ft-quote">“Where legal mastery meets financial precision.”</p>
+        <p class="ft-quote">“Read everything. Choose the remedy deliberately.”</p>
       </div>
       <div class="ft-col">
         <p class="ft-h">Chambers</p>
@@ -266,7 +265,7 @@ const ledger = (n) => `
     <div class="lg-stats">
       ${stat(15, '+', 'Years of combined experience')}
       ${stat(3, '', 'Forums, from district court to apex court')}
-      ${stat(3, '', 'Practice pillars under one brief')}
+      ${stat(pillars.length, '', 'Areas of practice')}
     </div>
   </div>
 </section>`;
@@ -357,7 +356,7 @@ function home() {
     </div>
     <h1 class="hero-title" data-hero-title>Championing your cause, <em>shaping the future.</em></h1>
     <div class="hero-bottom">
-      <p class="hero-sub" data-hero-fade>${site.sub} Litigation, corporate law and financial advisory, prepared by one team and argued from the District Courts to the Supreme Court of India.</p>
+      <p class="hero-sub" data-hero-fade>${site.sub} Criminal, civil, family and corporate matters, prepared by one team and argued from the District Courts to the Supreme Court of India.</p>
       <div class="hero-ctas" data-hero-fade><a class="link-line" href="/services/">${roll('Explore services')}</a></div>
     </div>
     <div class="hero-name">${displayName('hero-display')}</div>
@@ -376,7 +375,7 @@ function home() {
       <h2 class="st-title" data-redact>We don’t just practise law; we engineer solutions.</h2>
       <div class="st-cols">
         <p data-reveal>The chambers operates across the District Courts, the Delhi High Court and the Supreme Court of India, handling matters of national significance as well as deeply personal matters for individuals and families.</p>
-        <p data-reveal>Advocates and chartered accountants work from one brief, so the legal answer and the financial answer arrive together, and nothing is lost in a hand-off.</p>
+        <p data-reveal>Every brief is read in full, every remedy chosen deliberately and every client kept informed, so nothing is lost between one date and the next.</p>
       </div>
       <a class="link-line" href="/about/">${roll('About the chambers')}</a>
     </div>
@@ -397,24 +396,17 @@ function home() {
 <section class="section pillars">
   <div class="wrap">
     <div class="sec-head split-head">
-      <div>${eyebrow('Practice areas', '02')}<h2 data-split>The power of <em>integrated</em> advocacy</h2></div>
-      <p class="muted" data-reveal>Three pillars of practice, unified by a single strategic vision: complete legal and financial protection for every client.</p>
+      <div>${eyebrow('Practice areas', '02')}<h2 data-split>Ten areas. <em>One standard</em> of preparation.</h2></div>
+      <p class="muted" data-reveal>From bail applications to boardroom contracts, every matter is prepared with the same care and argued from the District Courts to the Supreme Court of India.</p>
     </div>
-    <div class="pl-row" data-pillars>
+    <div class="pa-grid" data-pillars>
       ${pillars
         .map(
           (p) => `
-      <a class="pl" href="/services/${p.slug}/">
-        <div class="pl-media" data-blinds>${img(p.image)}</div>
-        <div class="pl-body">
-          <span class="pl-n">${p.n}</span>
-          <h3 class="pl-title">${p.title}</h3>
-          <div class="pl-more">
-            <p>${p.lead}</p>
-            <ul>${p.covers.slice(0, 4).map((c) => `<li>${c}</li>`).join('')}</ul>
-            <span class="pl-link">${roll('Explore')} ${arrow}</span>
-          </div>
-        </div>
+      <a class="pa" href="/services/${p.slug}/">
+        <span class="pa-n">${p.n}</span>
+        <span class="pa-body"><h3 class="pa-title">${p.title}</h3><span class="pa-text">${p.blurb}</span></span>
+        <span class="pa-ic">${arrow}</span>
       </a>`
         )
         .join('')}
@@ -431,7 +423,7 @@ ${ledger('03')}
       ${eyebrow('Founder', '04')}
       <h2 class="fd-name" data-split>${site.name}</h2>
       <p class="fd-role" data-reveal>${site.panel}<span>Ministry of Law and Justice, Department of Legal Affairs (Judicial Section)</span></p>
-      <p data-reveal>As Senior Panel Counsel for the Government of India, ${site.name} represents the Union in litigation handled by the Judicial Section of the Department of Legal Affairs. In private practice, he leads a team of advocates and chartered accountants that combines courtroom work with in-house financial expertise.</p>
+      <p data-reveal>As Senior Panel Counsel for the Government of India, ${site.name} represents the Union in litigation handled by the Judicial Section of the Department of Legal Affairs. In private practice, he leads a team of advocates handling litigation and advisory work across criminal, civil, family, corporate and commercial law.</p>
       <p data-reveal>His approach is simple: read everything, choose the remedy deliberately, and explain each step in plain language.</p>
       ${btn('/about/', 'Meet the chambers', 'outline')}
     </div>
@@ -491,7 +483,7 @@ ${faqSection(homeFaqs, '09')}`;
   return page({
     path: '/',
     title: `${site.firm} | Advocate, ${site.city}`,
-    description: `${site.firm}: litigation, corporate law and financial advisory in ${site.city}, before the Supreme Court of India, the Delhi High Court and the District Courts.`,
+    description: `${site.firm}: criminal, civil, family, corporate and commercial law in ${site.city}, before the Supreme Court of India, the Delhi High Court and the District Courts.`,
     body,
     cls: 'page-home',
   });
@@ -502,7 +494,7 @@ function about() {
 ${pageHero({
   kicker: 'About the chambers',
   title: 'A practice built on <em>integrity</em>, transparency and collaboration.',
-  text: `${site.firm} brings litigation, corporate law and financial advisory to one table, for individuals, families and businesses.`,
+  text: `${site.firm} advises and represents individuals, families and businesses across ten areas of practice.`,
 })}
 
 <section class="section founder founder-about">
@@ -513,7 +505,7 @@ ${pageHero({
       <h2 class="fd-name" data-split>${site.name}</h2>
       <p class="fd-role" data-reveal>${site.panel}<span>Ministry of Law and Justice, Department of Legal Affairs (Judicial Section)</span></p>
       <p data-reveal>${site.name} is an advocate practising in ${site.city}. As Senior Panel Counsel for the Government of India, he represents the Union in litigation handled by the Judicial Section of the Department of Legal Affairs, and brings that experience of government litigation to his private practice.</p>
-      <p data-reveal>The chambers operates across the District Courts, the Delhi High Court and the Supreme Court of India, handling matters of national significance as well as deeply personal matters for individuals and families. Advocates and chartered accountants work together on each brief, so that legal strategy and financial consequences are considered at the same time.</p>
+      <p data-reveal>The chambers operates across the District Courts, the Delhi High Court and the Supreme Court of India, handling matters of national significance as well as deeply personal matters for individuals and families. The advocate who prepares a matter is the one who argues it, so strategy, drafting and advocacy are considered together.</p>
       <div class="panel-card" data-reveal>
         ${staticMark(AR_LINES, 'panel-mark')}
         <div><p class="pc-k">Government panel</p><p class="pc-v">${site.panelFull}</p></div>
@@ -571,7 +563,7 @@ ${ledger('04')}
       <span class="pr-line" aria-hidden="true"><i></i></span>
       ${[
         ['Consultation', 'A confidential conversation about what happened, what you need and the documents you hold.'],
-        ['Strategy', 'Legal and financial options set out side by side, with the risks, costs and likely timelines of each.'],
+        ['Strategy', 'The legal options set out side by side, with the risks, costs and likely timelines of each.'],
         ['Execution', 'Drafting, filing and appearances handled by the team, with updates after every date.'],
         ['Follow-through', 'Orders implemented, compliance completed and records handed back in order.'],
       ]
@@ -587,22 +579,22 @@ function servicesIndex() {
   const body = `
 ${pageHero({
   kicker: 'Services & practice areas',
-  title: 'Comprehensive legal & <em>financial</em> solutions.',
-  text: 'Three integrated practice pillars, structured to address the full range of legal and financial challenges.',
+  title: 'Comprehensive <em>legal</em> solutions.',
+  text: 'Ten areas of practice, from criminal defence and family disputes to corporate, intellectual property and tax litigation.',
 })}
 
 <section class="section rings-sec">
   <div class="wrap rings-grid">
     <div class="rings-text">
-      ${eyebrow('The integrated model', '01')}
-      <h2 data-split>Three disciplines. <em>One brief.</em></h2>
-      <p data-reveal>Most clients do not have a purely legal problem or a purely financial one. A cheque dispute is also a recovery problem; a company formation is also a tax decision; a tax notice can become litigation. The chambers brings the three together from the first meeting.</p>
+      ${eyebrow('One team, three forums', '01')}
+      <h2 data-split>Three forums. <em>One brief.</em></h2>
+      <p data-reveal>Matters are taken from the District Courts through the Delhi High Court to the Supreme Court of India by the same team that prepared them, so nothing is lost between one forum and the next.</p>
     </div>
     <div class="rings" data-rings aria-hidden="true">
       <svg viewBox="0 0 400 380">
-        <g class="ring r1"><circle cx="200" cy="140" r="110"/><text x="200" y="88">Litigation</text></g>
-        <g class="ring r2"><circle cx="140" cy="240" r="110"/><text x="98" y="285">Corporate</text></g>
-        <g class="ring r3"><circle cx="260" cy="240" r="110"/><text x="302" y="285">Tax &amp; Advisory</text></g>
+        <g class="ring r1"><circle cx="200" cy="140" r="110"/><text x="200" y="88">Supreme Court</text></g>
+        <g class="ring r2"><circle cx="140" cy="240" r="110"/><text x="98" y="285">High Court</text></g>
+        <g class="ring r3"><circle cx="260" cy="240" r="110"/><text x="302" y="285">District Courts</text></g>
         <g class="ring-core"><path transform="translate(182 182) scale(.6)" d="${AR_PEAK}"/></g>
       </svg>
     </div>
@@ -611,7 +603,7 @@ ${pageHero({
 
 <section class="section sv-index">
   <div class="wrap">
-    ${eyebrow('Practice pillars', '02')}
+    ${eyebrow('Practice areas', '02')}
     <div class="sv-list" data-hover-list>
       ${pillars
         .map(
@@ -642,11 +634,15 @@ ${pageHero({
 </section>
 
 ${faqSection(homeFaqs, '04')}`;
-  return page({ path: '/services/', title: `Services | ${site.firm}`, description: `Litigation and dispute resolution, corporate and commercial law, and audit, tax and financial advisory from ${site.firm}.`, body });
+  return page({ path: '/services/', title: `Services | ${site.firm}`, description: `Ten areas of practice at ${site.firm}: litigation, criminal, civil, family, corporate, IP, cyber, tax, property and employment law.`, body });
 }
 
 function servicePage(p) {
-  const others = pillars.filter((x) => x !== p);
+  const at = pillars.indexOf(p);
+  const others = [1, 2, 3, 4].map((k) => pillars[(at + k) % pillars.length]);
+  const steps = p.steps || defaultSteps;
+  let sec = 1;
+  const num = () => String(++sec).padStart(2, '0');
   const related = articles.filter((a) => (blogMeta[a.slug]?.areas || []).includes(p.slug));
   const body = `
 <section class="sv-hero">
@@ -677,35 +673,35 @@ function servicePage(p) {
   </div>
 </section>
 
-<section class="section features" data-dark>
+${p.features ? `<section class="section features" data-dark>
   <div class="wrap">
-    <div class="sec-head">${eyebrow('Service focus', '02')}<h2 data-split>Where the work <em>makes a difference</em></h2></div>
+    <div class="sec-head">${eyebrow('Service focus', num())}<h2 data-split>Where the work <em>makes a difference</em></h2></div>
     <div class="ft3">
       ${p.features.map(([t, d], i) => `<article class="ft3-card" data-rise><span class="ft3-n">${ROMAN[i]}</span><h3>${t}</h3><p>${d}</p><i class="ft3-line"></i></article>`).join('')}
     </div>
   </div>
-</section>
+</section>` : ''}
 
 <section class="section steps">
   <div class="wrap">
     <div class="sec-head split-head">
-      <div>${eyebrow('Process', '03')}<h2 data-split>How it <em>moves</em></h2></div>
+      <div>${eyebrow('Process', num())}<h2 data-split>How it <em>moves</em></h2></div>
       <p class="muted" data-reveal>Each stage is explained before it begins, and you are updated after every step.</p>
     </div>
     <ol class="st4" data-steps>
       <span class="st4-line" aria-hidden="true"><i></i></span>
-      ${p.steps.map(([t, d], i) => `<li class="st4-item"><span class="st4-dot"></span><span class="st4-n">0${i + 1}</span><h3>${t}</h3><p>${d}</p></li>`).join('')}
+      ${steps.map(([t, d], i) => `<li class="st4-item"><span class="st4-dot"></span><span class="st4-n">0${i + 1}</span><h3>${t}</h3><p>${d}</p></li>`).join('')}
     </ol>
   </div>
 </section>
 
-${faqSection(p.faqs, '04')}
+${p.faqs ? faqSection(p.faqs, num()) : ''}
 
 ${
   related.length
     ? `<section class="section insights insights-related">
   <div class="wrap">
-    <div class="sec-head split-head"><div>${eyebrow('Related insights', '05')}<h2 data-split>Read <em>further</em></h2></div><a class="link-line" href="/insights/">${roll('All insights')}</a></div>
+    <div class="sec-head split-head"><div>${eyebrow('Related insights', num())}<h2 data-split>Read <em>further</em></h2></div><a class="link-line" href="/insights/">${roll('All insights')}</a></div>
     ${insightRows(related)}
   </div>
 </section>`
@@ -819,7 +815,7 @@ function blogIndex() {
 ${pageHero({
   kicker: 'Legal insights',
   title: 'From our <em>desk</em>.',
-  text: 'Practical perspectives on law, compliance and financial decisions, written for clients rather than lawyers.',
+  text: 'Practical perspectives on law, procedure and compliance, written for clients rather than lawyers.',
 })}
 
 <section class="section feature-post">
@@ -843,7 +839,7 @@ ${pageHero({
     ${insightRows(rest)}
   </div>
 </section>`;
-  return page({ path: '/insights/', title: `Insights | ${site.firm}`, description: 'Practical perspectives on law, compliance and financial decisions.', body });
+  return page({ path: '/insights/', title: `Insights | ${site.firm}`, description: 'Practical perspectives on law, procedure and compliance.', body });
 }
 
 function articlePage(a, i) {

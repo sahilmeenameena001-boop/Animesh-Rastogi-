@@ -73,5 +73,5 @@ The "What the series covers" list comes from the same series' slide 4. For Judic
 - Founder portrait and other photographs.
 - Name to use. The identity proposal says "Chambers of Animesh Rastogi"; the old template said "Rastogi & Associates".
 - Which logo direction is final. The site uses the peak mark as the main logo and morphs through all three.
-- Claims taken from the template to confirm: "15+ years of combined experience", chartered accountants on the team, and the audit and tax services.
+- Claims taken from the template to confirm: "15+ years of combined experience". The ten practice areas come from the Diligent Lawyers site at the client's request; chartered-accountant and financial-advisory services were removed (2026-12-08).
 - The three cheque-bounce articles were written from their outlines in the template. Check the case citations before publishing.
